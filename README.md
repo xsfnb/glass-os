@@ -1,5 +1,7 @@
 # GlassOS · 柔光玻璃桌面模板
 
+> 在线预览：**https://xsfnb.github.io/glass-os/**
+
 一个**纯前端**的桌面系统模板：柔光玻璃材质、可拖拽窗口管理器、Dock、配色与壁纸切换，内容全部由一份 `config.js` 驱动。
 HTML + CSS + 原生 JS，**零依赖、零构建**，双击 `index.html` 就能跑。
 
