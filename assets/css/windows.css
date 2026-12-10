@@ -1,0 +1,154 @@
+/* =========================================================================
+   windows.css — 窗口本体、标题栏、控件、拖拽 / 最大化状态
+   进场、退场、最小化的关键帧由 wm.js 用 Web Animations API 驱动，
+   这里只负责静态外观与状态样式。
+   ========================================================================= */
+
+.winLayer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wins);
+  pointer-events: none;
+}
+
+.win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  max-width: calc(100vw - 24px);
+  /* 底部让出 Dock 的位置，窗口永远不会压住 Dock */
+  max-height: calc(100vh - var(--dock-h) - var(--dock-inset) - 26px);
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  pointer-events: auto;
+  will-change: transform, opacity;
+  transform-origin: center;
+  /* 内容窗口比 Dock 更实一点：玻璃感保留，但不能糊到看不清字 */
+  background: linear-gradient(157deg, rgba(255, 255, 255, .88), rgba(255, 255, 255, .74));
+}
+[data-mode="dark"] .win {
+  background: linear-gradient(157deg, rgba(34, 43, 65, .92), rgba(21, 27, 42, .88));
+}
+.win.is-dragging { cursor: grabbing; }
+.win[hidden] { display: none; }
+
+.win.is-max {
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2), var(--inset-hi);
+}
+
+/* 当前窗口：边缘微光，非当前窗口略微压暗，层次更清楚 */
+.win:not(.is-active) { filter: saturate(.96); }
+.win.is-active {
+  box-shadow:
+    var(--shadow-1),
+    var(--inset-hi),
+    0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.win.is-active .win__bar { border-bottom-color: color-mix(in srgb, var(--accent) 18%, var(--hair)); }
+
+/* ---------- 标题栏 ---------- */
+.win__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--hair);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .04));
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: border-color var(--dur-2) var(--ease-out);
+}
+[data-mode="dark"] .win__bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0));
+}
+.win__bar:active { cursor: grabbing; }
+
+.win__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.win__badge {
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: #fff;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, .40), rgba(255, 255, 255, 0) 60%),
+    var(--badge, var(--accent));
+  border: 1px solid rgba(255, 255, 255, .42);
+  box-shadow: 0 6px 14px -7px color-mix(in srgb, var(--badge, var(--accent)) 75%, transparent);
+}
+.win__name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 窗口按钮 ---------- */
+.win__ctrls { display: flex; gap: 2px; flex: none; }
+
+.win__btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  transition: background var(--dur-1) var(--ease-out),
+              color var(--dur-1) var(--ease-out),
+              transform var(--dur-1) var(--ease-out);
+}
+.win__btn .ico { stroke-width: 2; }
+.win__btn:hover { background: var(--accent-softer); color: var(--accent); }
+.win__btn:active { transform: scale(.92); }
+.win__btn--close:hover { background: rgba(229, 72, 99, .16); color: #e54863; }
+
+/* ---------- 内容区 ---------- */
+.win__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+  overscroll-behavior: contain;
+}
+
+/* 移动端：窗口变成全屏面板 */
+@media (max-width: 720px) {
+  .win {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100vw !important;
+    max-width: none;
+    height: calc(100vh - var(--dock-h) - var(--dock-inset) - 8px) !important;
+    max-height: none;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+    /* 全屏面板后面就是壁纸，玻璃要更实一些才好读 */
+    background: linear-gradient(157deg, rgba(255, 255, 255, .90), rgba(255, 255, 255, .80));
+  }
+  [data-mode="dark"] .win {
+    background: linear-gradient(157deg, rgba(32, 41, 62, .95), rgba(19, 25, 40, .92));
+  }
+  .win__bar { height: 50px; }
+  .win__body { padding: 16px; }
+  .win__btn[data-act="max"] { display: none; }
+}

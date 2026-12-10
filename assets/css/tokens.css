@@ -1,0 +1,127 @@
+/* =========================================================================
+   tokens.css — 设计令牌层
+   要换配色 / 圆角 / 动效节奏，改这里；要在配置里加配色，见 config.js 的 palettes
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* 字体 */
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 圆角 */
+  --r-xl: 26px;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+  --r-xs: 9px;
+  --r-pill: 999px;
+
+  /* 强调色（默认 azure，会被 [data-palette] 覆盖） */
+  --accent: #4f7cff;
+  --accent-2: #8fb3ff;
+  --accent-soft: rgba(79, 124, 255, .14);
+  --accent-softer: rgba(79, 124, 255, .08);
+  --accent-ring: rgba(79, 124, 255, .34);
+
+  /* 文字与描边 */
+  --text: #16203a;
+  --text-2: #4f5d78;
+  --text-3: #8391a9;
+  --hair: rgba(16, 28, 52, .09);
+  --hair-2: rgba(16, 28, 52, .15);
+
+  /* 柔光玻璃：两层渐变 + 高光边 + 内阴影 */
+  --glass-1: rgba(255, 255, 255, .70);
+  --glass-2: rgba(255, 255, 255, .40);
+  --glass-flat: rgba(255, 255, 255, .55);
+  --glass-border: rgba(255, 255, 255, .78);
+  --glass-blur: 26px;
+  --glass-sat: 168%;
+  --glass-tint: rgba(255, 255, 255, .26);
+  --inset-hi: inset 0 1px 0 rgba(255, 255, 255, .96), inset 0 -1px 0 rgba(255, 255, 255, .30);
+  --inset-soft: inset 0 1px 0 rgba(255, 255, 255, .70);
+
+  /* 投影：偏冷、很长很软，避免死黑 */
+  --shadow-1: 0 30px 64px -28px rgba(20, 34, 70, .46), 0 4px 14px rgba(20, 34, 70, .08);
+  --shadow-2: 0 18px 38px -22px rgba(20, 34, 70, .38);
+  --shadow-3: 0 8px 20px -10px rgba(20, 34, 70, .30);
+
+  /* 动效 */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 420ms;
+
+  /* 层级 */
+  --z-wall: 0;
+  --z-desktop: 1;
+  --z-wins: 100;
+  --z-dock: 900;
+  --z-start: 1000;
+  --z-toast: 1100;
+  --z-boot: 1200;
+  --z-off: 1300;
+
+  /* 布局 */
+  --dock-inset: 18px;
+  --dock-h: 66px;
+  --icon-size: 88px;
+}
+
+/* ---------- 配色方案 ---------- */
+[data-palette="azure"] {
+  --accent: #4f7cff; --accent-2: #8fb3ff;
+  --accent-soft: rgba(79, 124, 255, .14); --accent-softer: rgba(79, 124, 255, .08);
+  --accent-ring: rgba(79, 124, 255, .34);
+}
+[data-palette="sakura"] {
+  --accent: #e0698f; --accent-2: #ffa9c5;
+  --accent-soft: rgba(224, 105, 143, .15); --accent-softer: rgba(224, 105, 143, .08);
+  --accent-ring: rgba(224, 105, 143, .34);
+}
+[data-palette="mint"] {
+  --accent: #1fa27f; --accent-2: #7addc1;
+  --accent-soft: rgba(31, 162, 127, .15); --accent-softer: rgba(31, 162, 127, .08);
+  --accent-ring: rgba(31, 162, 127, .34);
+}
+[data-palette="amber"] {
+  --accent: #d98724; --accent-2: #f6c471;
+  --accent-soft: rgba(217, 135, 36, .16); --accent-softer: rgba(217, 135, 36, .09);
+  --accent-ring: rgba(217, 135, 36, .34);
+}
+[data-palette="violet"] {
+  --accent: #7b5cff; --accent-2: #b9a7ff;
+  --accent-soft: rgba(123, 92, 255, .15); --accent-softer: rgba(123, 92, 255, .08);
+  --accent-ring: rgba(123, 92, 255, .34);
+}
+
+/* ---------- 暗色模式：玻璃换成深色透光，投影加重，高光减弱 ---------- */
+[data-mode="dark"] {
+  color-scheme: dark;
+
+  --text: #e9eefb;
+  --text-2: #aebbd3;
+  --text-3: #7e8ca6;
+  --hair: rgba(255, 255, 255, .11);
+  --hair-2: rgba(255, 255, 255, .18);
+
+  --glass-1: rgba(42, 52, 76, .74);
+  --glass-2: rgba(24, 31, 48, .60);
+  --glass-flat: rgba(34, 43, 64, .72);
+  --glass-border: rgba(255, 255, 255, .16);
+  --glass-tint: rgba(255, 255, 255, .05);
+  --inset-hi: inset 0 1px 0 rgba(255, 255, 255, .17), inset 0 -1px 0 rgba(0, 0, 0, .22);
+  --inset-soft: inset 0 1px 0 rgba(255, 255, 255, .12);
+
+  --shadow-1: 0 30px 64px -28px rgba(0, 0, 0, .82), 0 4px 14px rgba(0, 0, 0, .34);
+  --shadow-2: 0 18px 38px -22px rgba(0, 0, 0, .70);
+  --shadow-3: 0 8px 20px -10px rgba(0, 0, 0, .55);
+
+  --accent-soft: color-mix(in srgb, var(--accent) 24%, transparent);
+  --accent-softer: color-mix(in srgb, var(--accent) 13%, transparent);
+}

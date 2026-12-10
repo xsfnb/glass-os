@@ -1,0 +1,216 @@
+/* =========================================================================
+   base.css — 重置、背景、玻璃基类、通用控件
+   ========================================================================= */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  background: #dde6f5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: color var(--dur-3) var(--ease-out);
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+button { font: inherit; color: inherit; }
+input, textarea { font: inherit; color: inherit; }
+::selection { background: var(--accent-soft); }
+
+/* 只用 outline 做键盘焦点环，避免和输入框自身的 focus 样式打架 */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* 滚动条：细、透、跟随主题 */
+* { scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--hair-2);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--r-pill);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); background-clip: content-box; }
+
+/* ---------- 背景层 ---------- */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wall);
+  overflow: hidden;
+  background: #e8eefb;
+  transition: background var(--dur-3) var(--ease-out);
+}
+
+.wall {
+  position: absolute;
+  inset: -2px;               /* 略微外扩，避免 transitions 边缘露白 */
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity 720ms var(--ease-out);
+  will-change: opacity;
+}
+.wall.is-on { opacity: 1; }
+
+/* 壁纸上的缓慢呼吸光，避免大面积纯渐变显得死板 */
+.wall::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(38% 32% at 22% 28%, rgba(255, 255, 255, .40), transparent 70%),
+    radial-gradient(32% 28% at 78% 66%, rgba(255, 255, 255, .28), transparent 72%);
+  filter: blur(18px);
+  animation: breathe 26s var(--ease-in-out) infinite alternate;
+  pointer-events: none;
+}
+[data-mode="dark"] .wall::after { opacity: .35; }
+
+@keyframes breathe {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  to   { transform: translate3d(1.5%, 1.5%, 0) scale(1.06); }
+}
+
+/* 颗粒：轻微噪点，让玻璃更像磨砂材质（内联 SVG，无需图片资源） */
+.bg__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .30;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+[data-mode="dark"] .bg__grain { opacity: .22; }
+
+/* 跟随指针的柔光 */
+.bg__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    520px 420px at var(--gx, 50%) var(--gy, 32%),
+    rgba(255, 255, 255, .55),
+    rgba(255, 255, 255, .12) 45%,
+    transparent 72%
+  );
+  opacity: .85;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+[data-mode="dark"] .bg__glow {
+  background: radial-gradient(
+    560px 460px at var(--gx, 50%) var(--gy, 32%),
+    var(--accent-softer),
+    transparent 72%
+  );
+  opacity: .9;
+}
+
+/* ---------- 玻璃基类 ---------- */
+.glass {
+  position: relative;
+  background:
+    linear-gradient(157deg, var(--glass-1), var(--glass-2));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-1), var(--inset-hi);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  color: var(--text);
+}
+
+/* 玻璃上的柔光反射：跟随指针位置 */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    230px 190px at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 255, 255, .55),
+    transparent 68%
+  );
+  opacity: .55;
+  transition: opacity var(--dur-2) var(--ease-out);
+  mix-blend-mode: screen;
+}
+[data-mode="dark"] .glass::after {
+  background: radial-gradient(
+    230px 190px at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 255, 255, .16),
+    transparent 68%
+  );
+}
+.glass.is-static::after { display: none; }
+
+/* ---------- 图标 ---------- */
+.ico {
+  width: 1em;
+  height: 1em;
+  display: block;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- 通用按钮 ---------- */
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out),
+              color var(--dur-1) var(--ease-out),
+              border-color var(--dur-1) var(--ease-out),
+              transform var(--dur-1) var(--ease-out);
+}
+.ghost:hover { background: var(--accent-softer); color: var(--accent); }
+.ghost:active { transform: scale(.97); }
+.ghost .ico { font-size: 15px; }
+
+/* ---------- 无障碍 ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 尊重系统「减少动态效果」 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
